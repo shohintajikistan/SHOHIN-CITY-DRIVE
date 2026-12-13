@@ -56,25 +56,15 @@ let h=Number(el.tags?.height);if(!h&&el.tags?.['building:levels'])h=Number(el.ta
 const geo=new THREE.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});geo.rotateX(-Math.PI/2);const palette=[0x9d9b91,0xb5aa98,0x777f85,0xc0b9a8,0x8b969a,0xa58f7b];const mat=new THREE.MeshStandardMaterial({color:palette[Math.abs(el.id)%palette.length],roughness:.88});const mesh=new THREE.Mesh(geo,mat);mesh.position.set(0,h,0);city.add(mesh);
 const roof=new THREE.Mesh(new THREE.BoxGeometry(w,.8,d),new THREE.MeshStandardMaterial({color:0x555d62}));roof.position.set((minX+maxX)/2,h+.4,(minZ+maxZ)/2);city.add(roof);
 }
-async function scan(){btn.disabled=true;status.textContent='Подключаемся к бесплатным серверам OpenStreetMap…';clearCity();try{
-const query='[out:json][timeout:35];(way["building"]('+bbox.south+','+bbox.west+','+bbox.north+','+bbox.east+');way["highway"]('+bbox.south+','+bbox.west+','+bbox.north+','+bbox.east+'););out body geom;';
-const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass-api.de/api/interpreter'];let data=null,lastError='Нет доступного сервера';
-for(const endpoint of endpoints){try{
-status.textContent='Пробуем сервер карты: '+new URL(endpoint).hostname+'…';
-const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),45000);
-let response;try{response=await fetch(endpoint+'?data='+encodeURIComponent(query),{method:'GET',headers:{'Accept':'application/json'},signal:controller.signal,cache:'no-store'})}finally{clearTimeout(timer)}
-const raw=await response.text();
-if(!response.ok)throw new Error('HTTP '+response.status+' от '+new URL(endpoint).hostname);
-if(!raw.trim().startsWith('{'))throw new Error('Сервер вернул не JSON (возможно, временная страница ошибки или ограничение доступа)');
-try{data=JSON.parse(raw)}catch{throw new Error('Ответ сервера повреждён, это не JSON')}
-if(!Array.isArray(data.elements))throw new Error('В ответе нет списка объектов карты');
-break;
-}catch(e){lastError=e?.name==='AbortError'?'Сервер не ответил за 45 секунд':e.message;data=null}}
-if(!data)throw new Error('Все бесплатные серверы временно недоступны. Последняя ошибка: '+lastError);
+async function scan(){btn.disabled=true;status.textContent='Загружаем подготовленную локальную карту Душанбе…';clearCity();try{
+const response=await fetch('./data/dushanbe.json',{cache:'no-store'});
+if(!response.ok)throw new Error('Локальные данные карты пока не опубликованы (HTTP '+response.status+')');
+const data=await response.json();
+if(!Array.isArray(data.elements))throw new Error('Файл карты повреждён или имеет неверный формат');
 let b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
-if(!b&&!r)throw new Error('Сервер ответил, но в выбранном участке не нашлось зданий и дорог');
-document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Загружены реальные объекты центра Душанбе из OpenStreetMap. Высота части зданий приблизительная, если в карте нет точных данных.';dist=360;cameraUpdate();
-}catch(e){status.textContent='Сканирование не удалось: '+e.message+'. Нажми кнопку ещё раз чуть позже.'}finally{btn.disabled=false}}
+if(!b&&!r)throw new Error('В подготовленном участке не найдено зданий и дорог');
+document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Карта загружена из локального файла. Внешний сервер карт не требуется. Источник: © OpenStreetMap contributors.';dist=360;cameraUpdate();
+}catch(e){status.textContent='Не удалось открыть локальную карту: '+e.message+'. Проверь, завершилась ли сборка GitHub Actions.'}finally{btn.disabled=false}}
 btn.addEventListener('click',scan);
 </script>
 </body></html>
