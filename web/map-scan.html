@@ -19,8 +19,8 @@ a{color:#8dccff}
 <div id="view"></div>
 <section id="panel">
 <h1>SHOHIN CITY DRIVE · MAP SCANNER</h1>
-<p>Реальные данные Манхэттена из OpenStreetMap → 3D-макет города. Это тестовый участок, не финальная игровая карта.</p>
-<button id="scan">СКАНИРОВАТЬ МАНХЭТТЕН</button>
+<p>Реальные данные центра Душанбе из OpenStreetMap → 3D-макет города. Это тестовый участок, не финальная игровая карта.</p>
+<button id="scan">СКАНИРОВАТЬ ДУШАНБЕ</button>
 <div id="status">Готов к загрузке. Нажми кнопку, чтобы получить данные карты.</div>
 <div id="stats"><span id="buildings">Зданий: —</span><span id="roads">Дорог: —</span></div>
 </section>
@@ -46,7 +46,7 @@ renderer.domElement.addEventListener('wheel',e=>{dist=Math.max(100,Math.min(1100
 let pinch=0;renderer.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2){e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pinch)dist=Math.max(100,Math.min(1100,dist+(pinch-d)*.8));pinch=d;cameraUpdate()}},{passive:false});renderer.domElement.addEventListener('touchend',()=>pinch=0);
 function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const bbox={south:40.7130,west:-74.0120,north:40.7220,east:-73.9990};
+const bbox={south:38.5680,west:68.7780,north:38.5790,east:68.7950};
 function project(lat,lon){const mid=(bbox.south+bbox.north)/2;return {x:(lon-(bbox.west+bbox.east)/2)*111320*Math.cos(mid*Math.PI/180),z:-(lat-mid)*111320}}
 function clearCity(){scene.remove(city);city.traverse(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});city=new THREE.Group();scene.add(city)}
 function addRoad(coords,width){if(coords.length<2)return;const pts=coords.map(p=>{const q=project(p.lat,p.lon);return new THREE.Vector3(q.x,.35,q.z)});const curve=new THREE.CatmullRomCurve3(pts);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,Math.max(8,pts.length*3),Math.max(1.4,width/2),5,false),new THREE.MeshStandardMaterial({color:0x26323b,roughness:.95}));city.add(mesh)}
@@ -73,7 +73,7 @@ break;
 if(!data)throw new Error('Все бесплатные серверы временно недоступны. Последняя ошибка: '+lastError);
 let b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
 if(!b&&!r)throw new Error('Сервер ответил, но в выбранном участке не нашлось зданий и дорог');
-document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Загружены реальные объекты OpenStreetMap. Высота части зданий приблизительная, если в карте нет точных данных.';dist=360;cameraUpdate();
+document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Загружены реальные объекты центра Душанбе из OpenStreetMap. Высота части зданий приблизительная, если в карте нет точных данных.';dist=360;cameraUpdate();
 }catch(e){status.textContent='Сканирование не удалось: '+e.message+'. Нажми кнопку ещё раз чуть позже.'}finally{btn.disabled=false}}
 btn.addEventListener('click',scan);
 </script>
