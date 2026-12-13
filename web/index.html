@@ -91,12 +91,12 @@ for(let i=0;i<22;i++){let x=-220+i*20;box(.35,18,.35,mat(0x8d877b),x,18,-82)}
 // Street lamps and street trees on sidewalks
 for(let z=-450;z<450;z+=50)for(let x=-155;x<155;x+=36){if(Math.random()<.32){box(.45,7,.45,dark,x+13,3.5,z+12);box(3,.3,.3,yellow,x+13,6.5,z+12)}}
 // NYC street life: moving yellow cabs, delivery vans, pedestrians and street furniture.
-const traffic=[];
+const traffic=[];const trafficWheelMat=mat(0x111419,.9);
 function makeTraffic(x,z,color,axis,speed){
  const g=new THREE.Group(),paint=mat(color,.38,.25);
  const shell=box(2.05,.72,4.1,paint,0,.75,0);g.add(shell);shell.position.set(0,.75,0);
  const cabin=box(1.65,.72,1.9,glass,0,1.42,-.25);g.add(cabin);cabin.position.set(0,1.42,-.25);
- for(const sx of [-1,1])for(const sz of [-1.25,1.25]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),wheelMat);wh.rotation.z=Math.PI/2;wh.position.set(sx,.4,sz);g.add(wh)}
+ for(const sx of [-1,1])for(const sz of [-1.25,1.25]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.22,10),trafficWheelMat);wh.rotation.z=Math.PI/2;wh.position.set(sx,.4,sz);g.add(wh)}
  g.position.set(x,0,z);scene.add(g);traffic.push({g,axis,speed,origin:axis==='z'?z:x,fixed:axis==='z'?x:z});
 }
 for(let i=0;i<14;i++){
