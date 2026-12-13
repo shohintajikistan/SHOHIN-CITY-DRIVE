@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111d"><title>NEW YORK CITY — SHOHIN CITY DRIVE</title>
+<style>
+:root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:#eef5ff}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{background:#07111ddd;border:1px solid #ffffff24;border-radius:13px;padding:10px 13px;backdrop-filter:blur(10px)}.brand b{display:block;font-size:12px;letter-spacing:2px}.brand small{font-size:9px;color:#8da6bd;letter-spacing:1.5px}.chip{background:#07111ddd;border:1px solid #ffffff24;border-radius:12px;padding:9px 12px;text-align:right;font-size:10px;color:#a8bfd3}.chip strong{display:block;color:#fff;font-size:15px}.bottom{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.speed{background:#07111ddd;border:1px solid #ffffff24;border-radius:14px;padding:10px 14px;min-width:105px}.speed strong{font-size:27px;line-height:1}.speed small{font-size:9px;color:#91a9bf;letter-spacing:1.4px}.controls{display:flex;gap:8px;align-items:end;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:48px 48px;gap:5px}.ctl{border:1px solid #ffffff40;background:#0a1a2bdc;color:#fff;border-radius:13px;font-size:19px;font-weight:700;touch-action:none;user-select:none}.ctl:active,.ctl.active{background:#e5a93d;color:#111}.pedals{display:flex;gap:6px}.pedals .ctl{width:53px;height:65px;font-size:11px}.hint{position:absolute;top:78px;left:14px;color:#d4e2eeaa;font-size:10px;background:#07111d99;padding:7px 10px;border-radius:9px}.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#07111ddd;padding:12px 16px;border-radius:12px;border:1px solid #ffffff30;font-size:12px;opacity:0;transition:opacity .3s}.toast.show{opacity:1}@media(min-width:800px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:58px 58px}.pedals .ctl{width:66px;height:74px}.hint{font-size:12px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud">
+ <div class="top"><div class="brand"><b>SHOHIN CITY DRIVE</b><small>NEW YORK • MANHATTAN</small></div><div class="chip"><strong id="district">MIDTOWN</strong>LIVE CITY BUILD</div></div>
+ <div class="hint">WASD / arrows to drive • drag to look • explore Manhattan</div>
+ <div class="bottom"><div class="speed"><strong id="speed">000</strong><small>KM/H</small></div><div class="controls">
+  <div class="pad"><div></div><button class="ctl" data-key="ArrowUp">▲</button><div></div><button class="ctl" data-key="ArrowLeft">◀</button><button class="ctl" data-key="ArrowDown">▼</button><button class="ctl" data-key="ArrowRight">▶</button></div>
+  <div class="pedals"><button class="ctl" data-key="Space">BRAKE</button><button class="ctl" data-key="KeyW">GAS</button></div>
+ </div></div><div id="toast" class="toast">Welcome to Manhattan</div>
+</div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9db8cc);scene.fog=new THREE.Fog(0x9db8cc,260,1050);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,1800);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=false;renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x526070,2.0));const sun=new THREE.DirectionalLight(0xffedcf,2.1);sun.position.set(-180,300,100);scene.add(sun);
+const mat=(c,r=.85,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const asphalt=mat(0x303840),sidewalk=mat(0x9b9b94),grass=mat(0x527b54),water=mat(0x315e78,.32,.2),white=mat(0xe9e8df),yellow=mat(0xf0bd35),glass=mat(0x6e91a7,.22,.35),brick=mat(0x9b7561),dark=mat(0x18212b);
+function box(w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);scene.add(o);return o}
+const ground=box(1200,2,1200,mat(0x667b6b),0,-2,0);
+const island=box(330,1,1050,mat(0x7a8277),0,-.5,0);
+box(125,1,1120,water,-230,-.7,0);box(125,1,1120,water,230,-.7,0);
+// Manhattan's long island and regular street grid
+box(330,1,1050,mat(0x7b817c),0,-.55,0);
+const roadZ=[],roadX=[];for(let z=-500;z<=500;z+=50)roadZ.push(z);for(let x=-145;x<=145;x+=36)roadX.push(x);
+for(const z of roadZ){box(330,.12,13,asphalt,0,.08,z);box(330,.13,.35,white,0,.16,z-5.5);box(330,.13,.35,white,0,.16,z+5.5);for(let x=-155;x<155;x+=18)box(5,.04,.22,mat(0xd6c9a2),x,.17,z)}
+for(const x of roadX){box(13,.12,1050,asphalt,x,.08,0);box(.35,.13,1050,white,x-5.5,.16,0);box(.35,.13,1050,white,x+5.5,.16,0)}
+// Avenue medians, pavements, crosswalks
+for(const z of roadZ){for(const x of roadX){for(let k=-4;k<=4;k++)box(1.2,.05,.65,white,x+k*1.5,.18,z)}}
+for(const x of roadX)for(let z=-500;z<500;z+=50){box(2,.16,18,sidewalk,x+10,.14,z+25);box(2,.16,18,sidewalk,x-10,.14,z+25)}
+// Central Park: long green rectangle with paths, ponds and trees
+box(85,.4,330,grass,20,.18,-5);box(5,.5,300,sidewalk,20,.45,-5);box(70,.4,4,sidewalk,20,.42,-5);
+const pond=mat(0x4e91a0,.25);box(22,.25,38,pond,8,.42,-50);
+for(let i=0;i<95;i++){let x= -16+Math.random()*72,z=-165+Math.random()*320;if(Math.abs(x-20)>9){const trunk=box(1.2,4,1.2,mat(0x65472e),x,2,z);const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(3+Math.random()*2,1),mat([0x3f704a,0x527e50,0x658b58][i%3]));crown.position.set(x,5,z);scene.add(crown)}}
+// building generation by blocks; Manhattan brownstones, offices, towers
+const palettes=[0xb69a80,0x8b786b,0x9b9a91,0x6f7e86,0xc1b6a3,0x806a60,0x596b77];
+function building(x,z,w,d,h,color,style=0){const base=box(w,h,d,mat(color,.78),x,h/2+.25,z);if(style===1){const roof=box(w*.72,3,d*.72,mat(0x303b43),x,h+1.8,z)}if(style===2){const top=box(w*.5,5,d*.5,mat(color),x,h+2.5,z)}// rows of subtle window bands
+const floors=Math.min(18,Math.floor(h/5));for(let f=1;f<floors;f++){let y=f*5;const stripe=box(w+.06,.22,.06,glass,x,y,z+d/2+.03);stripe.material=glass}
+return base}
+for(let bx=-145;bx<=145;bx+=36){for(let bz=-475;bz<=475;bz+=50){if(bx> -25&&bx<65&&bz> -180&&bz<165)continue;let cx=bx+18,cz=bz+25;let count=(Math.abs(cx)<80&&Math.abs(cz)<180)?2:1;for(let n=0;n<count;n++){let w=(count===2?12:22)+Math.random()*7,d=(count===2?17:30)+Math.random()*8;let x=cx+(count===2?(n===0?-8:8):0)+(Math.random()-.5)*4,z=cz+(Math.random()-.5)*8;let h=20+Math.random()*85;if(Math.abs(cx)<70&&Math.abs(cz)<240)h=35+Math.random()*125;building(x,z,w,d,h,palettes[Math.floor(Math.random()*palettes.length)],Math.floor(Math.random()*3))}}}
+// skyline landmarks, placed as recognizable silhouettes
+function tower(x,z,h,color,kind){const m=mat(color,.28,.25);box(22,h,22,m,x,h/2,z);if(kind===1){box(12,24,12,m,x,h+12,z);box(4,35,4,m,x,h+40,z)}if(kind===2){const roof=new THREE.Mesh(new THREE.ConeGeometry(15,25,4),m);roof.position.set(x,h+12,z);scene.add(roof)}}
+tower(-8,-5,185,0x82939b,1); // Empire State-like Midtown landmark
+tower(70,-95,150,0x718995,2); // Chrysler-inspired spire
+tower(-80,390,205,0x728996,1); // downtown tower
+// Flatiron triangular landmark
+const tri=new THREE.Mesh(new THREE.ConeGeometry(17,65,3),mat(0x9b7762));tri.scale.set(1,1,1.5);tri.position.set(-95,32,-215);scene.add(tri);
+// Brooklyn Bridge stylized cable bridge crossing east river
+for(const z of [-95,-70]){box(8,85,8,mat(0xb5a78f),-230,42,z);box(8,85,8,mat(0xb5a78f),230,42,z);box(470,2,5,mat(0x9c907c),0,8,z)}
+for(let i=0;i<22;i++){let x=-220+i*20;box(.35,18,.35,mat(0x8d877b),x,18,-82)}
+// Street lamps and street trees on sidewalks
+for(let z=-450;z<450;z+=50)for(let x=-155;x<155;x+=36){if(Math.random()<.32){box(.45,7,.45,dark,x+13,3.5,z+12);box(3,.3,.3,yellow,x+13,6.5,z+12)}}
+// Player vehicle: custom low-poly sports coupe with glass, lights, wheels
+const car=new THREE.Group();const body=box(2.3,.65,4.5,mat(0xc8322d,.35,.35),0,.8,0);body.parent?.remove(body);car.add(body);body.position.y=.8;
+const cabin=box(1.75,.75,2.15,glass,0,1.45,-.25);car.add(cabin);
+const hood=box(2.15,.18,1.25,mat(0xd64a3f),0,1.12,1.35);car.add(hood);
+const wheelMat=mat(0x111419,.9);for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
+const headMat=mat(0xfff0bf,.2);for(const x of [-.78,.78]){const l=box(.42,.18,.08,headMat,x,.88,2.28);car.add(l)}
+car.position.set(0,0,280);scene.add(car);
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('active');b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('active')}))});
+let velocity=0,steer=0,heading=0,camYaw=0,camPitch=.16,drag=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lastX)*.006;camPitch=Math.max(-.05,Math.min(.65,camPitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY});
+const clock=new THREE.Clock();let elapsed=0;
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
+const gas=keys.KeyW||keys.ArrowUp,rev=keys.KeyS||keys.ArrowDown,brake=keys.Space,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight;
+if(gas)velocity=Math.min(62,velocity+24*dt);else if(rev)velocity=Math.max(-14,velocity-19*dt);else velocity*=Math.pow(.982,dt*60);if(brake)velocity*=Math.pow(.88,dt*60);
+const turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*6);heading+=steer*velocity*.0021;car.rotation.y=heading;car.position.x+=Math.sin(heading)*velocity*dt;car.position.z+=Math.cos(heading)*velocity*dt;
+// keep car within Manhattan island and on the drivable area
+car.position.x=THREE.MathUtils.clamp(car.position.x,-208,208);car.position.z=THREE.MathUtils.clamp(car.position.z,-510,510);car.position.y=0;
+const back=new THREE.Vector3(Math.sin(heading+camYaw)*-13,5+camPitch*8,Math.cos(heading+camYaw)*-13);const target=car.position.clone().add(new THREE.Vector3(0,1,0));camera.position.lerp(target.clone().add(back),1-Math.pow(.001,dt));camera.lookAt(target.clone().add(new THREE.Vector3(0,1.2,0)));
+document.getElementById('speed').textContent=String(Math.round(Math.abs(velocity)*3.6)).padStart(3,'0');
+const z=car.position.z;document.getElementById('district').textContent=z>260?'LOWER MANHATTAN':z>80?'MIDTOWN':z>-100?'CENTRAL PARK':z>-300?'UPPER WEST SIDE':'HARLEM';
+renderer.render(scene,camera)}
+animate();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
+setTimeout(()=>{const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)},500);
+</script>
+</body></html>
