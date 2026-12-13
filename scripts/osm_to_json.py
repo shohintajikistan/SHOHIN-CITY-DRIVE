@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Convert a clipped OpenStreetMap XML extract into a compact browser JSON file."""
 import json
+import os
 import sys
 import xml.etree.ElementTree as ET
 
@@ -28,6 +29,7 @@ for event, elem in ET.iterparse(source, events=("end",)):
                 })
         elem.clear()
 
+os.makedirs(os.path.dirname(target), exist_ok=True)
 with open(target, "w", encoding="utf-8") as out:
     json.dump({"source": "© OpenStreetMap contributors", "elements": elements},
               out, ensure_ascii=False, separators=(",", ":"))
