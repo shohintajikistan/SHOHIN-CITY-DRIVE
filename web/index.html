@@ -103,14 +103,14 @@ for(let i=0;i<14;i++){
  const avenue=roadX[1+Math.floor(Math.random()*(roadX.length-2))];
  makeTraffic(avenue+(i%2?2:-2),-470+i*70,i%3===0?0xf0bd35:(i%3===1?0xe8e7df:0x3c718d),'z',8+Math.random()*8);
 }
-const peopleMat=mat(0x293847);
+const peopleMat=mat(0x293847);const pedestrians=[];
 for(let i=0;i<65;i++){
  const x=roadX[Math.floor(Math.random()*roadX.length)]+(Math.random()<.5?-9:9);
  const z=-460+Math.random()*920;
  const person=new THREE.Group();
  const torso=box(.55,1.15,.38,mat([0x314d69,0x8d5145,0x33383d,0xb5a17b][i%4]),0,1.05,0);person.add(torso);torso.position.set(0,1.05,0);
  const head=new THREE.Mesh(new THREE.SphereGeometry(.27,7,6),mat(0xb58b6b));head.position.y=1.85;person.add(head);
- person.position.set(x,.2,z);scene.add(person);
+ person.position.set(x,.2,z);scene.add(person);pedestrians.push({person,phase:i*.73,baseZ:z});
 }
 for(let z=-450;z<450;z+=50)for(let x=-155;x<155;x+=36){
  // Benches, bins and street signs along sidewalks.
@@ -148,6 +148,7 @@ for(const v of traffic){
  if(v.axis==='z'){v.g.position.z+=v.speed*dt;if(v.g.position.z>510)v.g.position.z=-510}
  else {v.g.position.x+=v.speed*dt;if(v.g.position.x>210)v.g.position.x=-210}
 }
+for(const p of pedestrians){p.person.position.y=.2+Math.abs(Math.sin(elapsed*3+p.phase))*.08;p.person.position.z=p.baseZ+Math.sin(elapsed*.7+p.phase)*.7}
 renderer.render(scene,camera)}
 animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))});
