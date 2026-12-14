@@ -53,7 +53,9 @@ func _physics_process(delta: float) -> void:
 func _build_environment() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
-	env.sky = Sky.new()
+	var sky := Sky.new()
+	sky.sky_material = ProceduralSkyMaterial.new()
+	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.52, 0.62, 0.78)
 	env.ambient_light_energy = 0.65
@@ -80,21 +82,34 @@ func _load_city_or_test_road() -> void:
 
 	# Temporary fallback so the driving scene is testable before the map asset
 	# is copied into godot/assets/dushanbe.glb.
+	var ground_body := StaticBody3D.new()
+	ground_body.position.y = -0.12
+	add_child(ground_body)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
 	plane.size = Vector2(180.0, 180.0)
 	ground.mesh = plane
-	ground.position.y = -0.12
 	ground.material_override = _material(Color(0.13, 0.22, 0.19))
-	add_child(ground)
+	ground_body.add_child(ground)
+	var ground_collision := CollisionShape3D.new()
+	var ground_shape := BoxShape3D.new()
+	ground_shape.size = Vector3(180.0, 0.2, 180.0)
+	ground_collision.shape = ground_shape
+	ground_body.add_child(ground_collision)
 
+	var road_body := StaticBody3D.new()
+	add_child(road_body)
 	var road := MeshInstance3D.new()
 	var road_mesh := BoxMesh.new()
 	road_mesh.size = Vector3(13.0, 0.12, 150.0)
 	road.mesh = road_mesh
-	road.position.y = 0.0
 	road.material_override = _material(Color(0.105, 0.12, 0.15))
-	add_child(road)
+	road_body.add_child(road)
+	var road_collision := CollisionShape3D.new()
+	var road_shape := BoxShape3D.new()
+	road_shape.size = Vector3(13.0, 0.12, 150.0)
+	road_collision.shape = road_shape
+	road_body.add_child(road_collision)
 
 	for z in range(-70, 71, 12):
 		var line := MeshInstance3D.new()
