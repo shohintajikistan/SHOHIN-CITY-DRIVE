@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#07111b"><title>SHOHIN RACING ARENA — Preview</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08131c;color:#f4f7fb;font-family:Inter,system-ui,Arial}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none}.brand,.speed,.status{position:absolute;background:#08131ddd;border:1px solid #ffffff25;border-radius:13px;padding:10px 14px;backdrop-filter:blur(12px)}.brand{top:12px;left:12px}.brand b{display:block;font-size:12px;letter-spacing:2px}.brand small{color:#91a9bc;font-size:9px;letter-spacing:1px}.status{top:12px;right:12px;text-align:right;font-size:10px;color:#9fb5c7}.status strong{display:block;color:#fff;font-size:14px}.speed{bottom:14px;left:14px}.speed strong{font-size:27px}.speed small{display:block;color:#91a9bc;font-size:9px;letter-spacing:1px}.controls{position:absolute;bottom:15px;right:14px;display:flex;gap:7px;pointer-events:auto}.controls button{width:64px;height:68px;border:1px solid #ffffff44;border-radius:15px;background:#102338e8;color:white;font-weight:900;font-size:12px;touch-action:none}.controls button:active,.controls button.active{background:#e6ad43;color:#111}.steer{position:absolute;bottom:18px;left:125px;display:flex;gap:7px;pointer-events:auto}.steer button{width:55px;height:58px;border:1px solid #ffffff44;border-radius:50%;background:#102338e8;color:white;font-size:22px;touch-action:none}.count{position:absolute;inset:0;display:grid;place-items:center;font-size:76px;font-weight:900;color:#ffd36b;text-shadow:0 4px 24px #000;pointer-events:none}.hint{position:absolute;top:76px;left:14px;color:#d1e1edaa;font-size:10px;background:#08131b99;padding:7px 10px;border-radius:8px}@media(min-width:700px){.controls button{width:78px;height:76px}.steer button{width:65px;height:65px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script></head><body>
+<div id="hud"><div class="brand"><b>SHOHIN RACING</b><small>GODOT 4 GAME • ARENA PREVIEW</small></div><div class="status"><strong>GRAND PRIX ARENA</strong>START / FINISH • PIT LANE</div><div class="hint">Управление: WASD / экран • перетаскивай экран для обзора</div><div class="speed"><strong id="speed">000</strong><small>KM/H</small></div><div class="steer"><button data-key="left">◀</button><button data-key="right">▶</button></div><div class="controls"><button data-key="brake">BRAKE</button><button data-key="gas">GAS</button></div><div class="count" id="count">3</div></div>
+<script type="module">
+import * as THREE from 'three';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9cb2c3);scene.fog=new THREE.Fog(0x9cb2c3,260,760);
+const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,1400);
+const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.35));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xd9eaff,0x465447,2.0));const sun=new THREE.DirectionalLight(0xffedce,2.0);sun.position.set(-180,260,120);scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x244c38),asphalt=mat(0x242b32,.95),white=mat(0xf1f0e8),red=mat(0xc52d28),blue=mat(0x123e58),dark=mat(0x111a22),glass=mat(0x477b91,.2,.35);
+function box(w,h,d,m,x,y,z, parent=scene){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+box(600,2,420,grass,0,-2,0);
+const pts=[];const N=112;for(let i=0;i<N;i++){const a=-Math.PI/2+Math.PI*2*i/N;pts.push(new THREE.Vector3(142*Math.cos(a),.12,82*Math.sin(a)))}
+const verts=[],idx=[];for(let i=0;i<N;i++){const p=pts[i],n=pts[(i+1)%N],t=n.clone().sub(p).normalize(),s=new THREE.Vector3(-t.z,0,t.x);const a=p.clone().addScaledVector(s,9),b=p.clone().addScaledVector(s,-9),c=n.clone().addScaledVector(s,-9),d=n.clone().addScaledVector(s,9);const k=verts.length/3;verts.push(a.x,a.y,a.z,b.x,b.y,b.z,c.x,c.y,c.z,d.x,d.y,d.z);idx.push(k,k+1,k+2,k,k+2,k+3)}
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();scene.add(new THREE.Mesh(geo,asphalt));
+for(let i=0;i<N;i++){const p=pts[i],n=pts[(i+1)%N],t=n.clone().sub(p),mid=p.clone().add(n).multiplyScalar(.5),len=t.length()+.6,yaw=Math.atan2(-t.z,t.x),side=new THREE.Vector3(-t.z,0,t.x).normalize();for(const s of [-1,1]){const k=box(len,.22,1.0,i%2?white:red,mid.x+side.x*s*9.5,.18,mid.z+side.z*s*9.5);k.rotation.y=yaw}}
+for(let i=0;i<42;i++){const a=-Math.PI/2+i*.035;const x=142*Math.cos(a),z=82*Math.sin(a);box(1.2,.025,17,white,x,.25,z)}
+// paddock / pit lane
+box(120,.15,12,mat(0x454d55),-8,.12,-101);box(120,1,.7,white,-8,.7,-92);
+for(let i=0;i<10;i++){let x=-62+i*12;box(10,7,13,blue,x,3.5,-119);box(7,4.4,.2,glass,x,2.4,-112.35);box(10.5,.5,13,red,x,7.2,-119)}
+// grandstands with visible colored crowd rows
+for(const side of [-1,1])for(let s=0;s<3;s++){let x=side*(112+s*30),z=-12+s*45;box(27,14,60,mat(0x202d3b),x,7,z);box(32,1,65,dark,x,15,z);for(let r=0;r<4;r++)for(let c=0;c<18;c++){let person=box(.45,1.1,.42,mat([0xe6b84f,0xd74c3e,0x4c9cbd,0xe4e7e9,0x46956d][(r*18+c)%5]),x+side*(r*1.1-1.5),1.5+r*1.7,z-26+c*3);}}
+box(18,28,16,mat(0x263a4a),-12,14,-133);box(18.2,9,.2,glass,-12,20,-124.7);
+for(let i=0;i<8;i++){let x=-150+i*43;for(let z of [-118,118]){box(.7,24,.7,dark,x,12,z);const lamp=new THREE.PointLight(0xdbeaff,1.2,50);lamp.position.set(x,24,z);scene.add(lamp)}}
+// start gantry, lights, grid
+box(1,10,24,dark,-31,10,-80);box(2,1,28,dark,-31,15,-80);const lamps=[];for(let i=0;i<5;i++){const l=new THREE.Mesh(new THREE.SphereGeometry(.95,12,10),mat(0x520800));l.position.set(-31,14,-90+i*5);scene.add(l);lamps.push(l)}
+box(.8,.04,18,white,-30,.28,-80);for(let r=0;r<4;r++)for(let c=0;c<4;c++)box(3.5,.03,2,white,-48+r*8,.27,-86+c*3.8);
+// barriers, sponsor signs and safety fencing
+for(let i=0;i<20;i++){let x=-155+i*16;box(13,1.4,.8,white,x,.7,-108);box(10,2,.25,i%2?red:blue,x,2.3,-107.4)}
+for(let i=0;i<35;i++){let a=i/35*Math.PI*2,x=165*Math.cos(a),z=100*Math.sin(a);box(1,2,.5,dark,x,1,z)}
+// racing coupe model
+const car=new THREE.Group();box(2.1,.5,4.3,mat(0xd52b25,.28,.3),0,.65,0,car);box(1.6,.72,1.9,glass,0,1.2,-.2,car);box(2,.13,1.1,mat(0xf04434),0,.94,1.35,car);box(2.15,.13,.38,dark,0,1.35,-2,car);
+const wheels=[];for(const x of [-1.08,1.08])for(const z of [-1.35,1.35]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.28,14),mat(0x101318));w.rotation.z=Math.PI/2;w.position.set(x,.4,z);car.add(w);wheels.push(w)}
+for(const x of [-.72,.72])box(.4,.16,.08,mat(0xfff1bf),x,.78,2.17,car);
+car.position.set(-47,.3,-80);car.rotation.y=Math.PI/2;scene.add(car);
+const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('active');b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('active')}))});
+let velocity=0,heading=Math.PI/2,steer=0,started=false,camYaw=0,camPitch=.18,drag=false,lastX=0,lastY=0;let countdown=3;const count=document.getElementById('count');
+const startTimer=setInterval(()=>{if(countdown>0){count.textContent=countdown;for(let i=0;i<5;i++)lamps[i].material.color.set(i<4-countdown?0xff1b0b:0x520800);countdown--}else{started=true;count.textContent='GO!';for(const l of lamps)l.material.color.set(0x20dd52);clearInterval(startTimer);setTimeout(()=>count.textContent='',900)}},850);
+renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointerup',()=>drag=false);addEventListener('pointermove',e=>{if(!drag)return;camYaw-=(e.clientX-lastX)*.006;camPitch=THREE.MathUtils.clamp(camPitch+(e.clientY-lastY)*.003,-.05,.65);lastX=e.clientX;lastY=e.clientY});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035);let gas=keys.KeyW||keys.ArrowUp||keys.gas,brake=keys.Space||keys.brake,rev=keys.KeyS||keys.ArrowDown;let turn=(keys.KeyD||keys.ArrowRight||keys.right?1:0)-(keys.KeyA||keys.ArrowLeft||keys.left?1:0);
+if(started&&gas)velocity=Math.min(78,velocity+26*dt);else if(rev)velocity=Math.max(-12,velocity-17*dt);else velocity*=Math.pow(.988,dt*60);if(brake)velocity*=Math.pow(.89,dt*60);
+steer+=(turn-steer)*Math.min(1,dt*6);heading+=steer*velocity*.0018;car.rotation.y=heading;car.position.x+=Math.sin(heading)*velocity*dt;car.position.z-=Math.cos(heading)*velocity*dt;car.position.x=THREE.MathUtils.clamp(car.position.x,-158,158);car.position.z=THREE.MathUtils.clamp(car.position.z,-99,99);
+for(const w of wheels)w.rotation.x+=velocity*dt/0.42;
+const back=new THREE.Vector3(-Math.sin(heading+camYaw)*13,5+camPitch*7,Math.cos(heading+camYaw)*13);const target=car.position.clone().add(new THREE.Vector3(0,1,0));camera.position.lerp(target.clone().add(back),1-Math.pow(.001,dt));camera.lookAt(target);
+document.getElementById('speed').textContent=String(Math.round(Math.abs(velocity)*3.6)).padStart(3,'0');renderer.render(scene,camera)}
+animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.35))});
+</script></body></html>
