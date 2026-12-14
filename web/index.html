@@ -137,8 +137,8 @@ const hood=box(2.15,.18,1.25,mat(0xd64a3f),0,1.12,1.35);car.add(hood);
 const wheelMat=mat(0x111419,.9);for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
 const headMat=mat(0xfff0bf,.2);for(const x of [-.78,.78]){const l=box(.42,.18,.08,headMat,x,.88,2.28);car.add(l)}
 // Sport spoiler, rear diffuser and side skirts
-const spoiler=box(2.05,.12,.35,mat(0x151b22,.4,.35),0,1.45,-2.05);car.add(spoiler);
-for(const x of [-.82,.82]){const leg=box(.1,.42,.12,mat(0x252b31),x,1.23,-2.02);car.add(leg);const skirt=box(.12,.2,2.5,mat(0x202832),x,.48,0);car.add(skirt)}
+const spoiler=box(2.05,.12,.35,mat(0x151b22,.4,.35),0,1.45,-2.05);scene.remove(spoiler);car.add(spoiler);
+for(const x of [-.82,.82]){const leg=box(.1,.42,.12,mat(0x252b31),x,1.23,-2.02);scene.remove(leg);car.add(leg);const skirt=box(.12,.2,2.5,mat(0x202832),x,.48,0);scene.remove(skirt);car.add(skirt)}
 car.position.set(0,0,280);scene.add(car);
 let maxSpeed=62,acceleration=24,handling=1,paintIndex=0;
 const paintColors=[0xc8322d,0x1769aa,0xe0b52d,0xeeeeee,0x742f9a,0x101820];
