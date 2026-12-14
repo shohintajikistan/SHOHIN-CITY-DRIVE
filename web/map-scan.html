@@ -8,25 +8,25 @@
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#080d16;color:#edf4ff;font:14px system-ui, sans-serif;overflow:hidden}
 #view{position:fixed;inset:0}#panel{position:fixed;z-index:2;top:12px;left:12px;right:12px;max-width:430px;padding:14px;border:1px solid #ffffff24;border-radius:16px;background:#101a2add;backdrop-filter:blur(12px);box-shadow:0 12px 36px #0008}
 h1{font-size:17px;margin:0 0 5px}p{margin:5px 0 10px;color:#b9c9df;font-size:12px;line-height:1.4}
-button{border:0;border-radius:11px;background:#54b5ff;color:#061321;font-weight:800;padding:11px 14px;font-size:13px}button:disabled{opacity:.5}
+button{border:0;border-radius:11px;background:#54b5ff;color:#061321;font-weight:800;padding:11px 14px;font-size:13px}button:disabled{opacity:.5}#export{margin-left:6px;background:#f0c46a}
 #status{margin-top:9px;color:#b9d9f5;font-size:12px;min-height:18px}#stats{display:flex;gap:12px;margin-top:7px;color:#91a8c3;font-size:11px}
 #help{position:fixed;bottom:12px;left:12px;right:12px;text-align:center;color:#c4d2e5;font-size:11px;text-shadow:0 2px 4px #000}
 a{color:#8dccff}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div id="view"></div>
 <section id="panel">
 <h1>SHOHIN CITY DRIVE · MAP SCANNER</h1>
 <p>Реальные данные центра Душанбе из OpenStreetMap → 3D-макет города. Это тестовый участок, не финальная игровая карта.</p>
-<button id="scan">СКАНИРОВАТЬ ДУШАНБЕ</button>
+<button id="scan">СКАНИРОВАТЬ ДУШАНБЕ</button><button id="export" disabled>СКАЧАТЬ 3D-МОДЕЛЬ GLB</button>
 <div id="status">Готов к загрузке. Нажми кнопку, чтобы получить данные карты.</div>
 <div id="stats"><span id="buildings">Зданий: —</span><span id="roads">Дорог: —</span></div>
 </section>
 <div id="help">Повернуть: один палец · Масштаб: два пальца · Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
 <script type="module">
-import * as THREE from 'three';
+import * as THREE from 'three';\nimport { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const root=document.querySelector('#view'),status=document.querySelector('#status'),btn=document.querySelector('#scan');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8cf);scene.fog=new THREE.Fog(0x9bb8cf,450,1500);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,4000);camera.position.set(260,260,300);
@@ -35,7 +35,7 @@ scene.add(new THREE.HemisphereLight(0xdceeff,0x53606b,2));
 const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-180,320,140);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshStandardMaterial({color:0x536a62,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
 // No debug grid: the map should read as a real city, not a technical wireframe.
-let city=new THREE.Group();scene.add(city);
+let city=new THREE.Group();city.name='Dushanbe_OSM_City';scene.add(city);\nconst exportBtn=document.querySelector('#export');let mapLoaded=false;
 let dragging=false,lastX=0,lastY=0,rotX=-.55,rotY=.45,dist=420;
 function cameraUpdate(){camera.position.set(Math.sin(rotY)*dist,Math.max(80,Math.cos(rotX)*dist),Math.cos(rotY)*dist);camera.lookAt(0,15,0)}
 cameraUpdate();
@@ -48,7 +48,7 @@ function animate(){requestAnimationFrame(animate);renderer.render(scene,camera)}
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const bbox={south:38.5680,west:68.7780,north:38.5790,east:68.7950};
 function project(lat,lon){const mid=(bbox.south+bbox.north)/2;return {x:(lon-(bbox.west+bbox.east)/2)*111320*Math.cos(mid*Math.PI/180),z:-(lat-mid)*111320}}
-function clearCity(){scene.remove(city);city.traverse(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});city=new THREE.Group();scene.add(city)}
+function clearCity(){scene.remove(city);city.traverse(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});city=new THREE.Group();city.name='Dushanbe_OSM_City';scene.add(city);mapLoaded=false;exportBtn.disabled=true}
 function addRoad(coords,width){
  if(coords.length<2)return;
  const pts=coords.map(p=>project(p.lat,p.lon));
@@ -81,10 +81,22 @@ const response=await fetch('./data/dushanbe.json',{cache:'no-store'});
 if(!response.ok)throw new Error('Локальные данные карты пока не опубликованы (HTTP '+response.status+')');
 const data=await response.json();
 if(!Array.isArray(data.elements))throw new Error('Файл карты повреждён или имеет неверный формат');
-let b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(2000,1400),new THREE.MeshStandardMaterial({color:0x718477,roughness:1}));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.2;city.add(terrain);\nlet b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
 if(!b&&!r)throw new Error('В подготовленном участке не найдено зданий и дорог');
-document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Карта загружена из локального файла. Внешний сервер карт не требуется. Источник: © OpenStreetMap contributors.';dist=360;cameraUpdate();
+document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Реальные контуры загружены. Можно скачать модель GLB. Источник: © OpenStreetMap contributors.';mapLoaded=true;exportBtn.disabled=false;dist=360;cameraUpdate();
 }catch(e){status.textContent='Не удалось открыть локальную карту: '+e.message+'. Проверь, завершилась ли сборка GitHub Actions.'}finally{btn.disabled=false}}
 btn.addEventListener('click',scan);
+exportBtn.addEventListener('click',async()=>{
+ if(!mapLoaded)return;
+ exportBtn.disabled=true;status.textContent='Создаём бинарную 3D-модель GLB…';
+ try{
+  const exporter=new GLTFExporter();
+  const result=await exporter.parseAsync(city,{binary:true,onlyVisible:true,trs:true,copyright:'© OpenStreetMap contributors'});
+  const blob=new Blob([result],{type:'model/gltf-binary'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='SHOHIN_Dushanbe_OSM.glb';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  status.textContent='Готово! Файл SHOHIN_Dushanbe_OSM.glb сохранён. Это базовая геометрия дорог и зданий.';
+ }catch(err){status.textContent='Ошибка экспорта GLB: '+err.message;}
+ finally{exportBtn.disabled=false;}
+});
 </script>
 </body></html>
