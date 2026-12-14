@@ -1,12 +1,10 @@
 name: Import Dushanbe GLB
 
 on:
+  push:
+    paths:
+      - ".github/workflows/import-dushanbe-model.yml"
   workflow_dispatch:
-    inputs:
-      dropbox_url:
-        description: "Public Dropbox link to SHOHIN_Dushanbe_OSM.glb"
-        required: true
-        type: string
 
 permissions:
   contents: write
@@ -22,23 +20,10 @@ jobs:
 
       - name: Download and validate Dushanbe model
         env:
-          DROPBOX_URL: ${{ inputs.dropbox_url }}
+          DROPBOX_URL: "https://www.dropbox.com/scl/fi/duuvj1kcbvbx9s1vjeljt/SHOHIN_Dushanbe_OSM.glb?rlkey=4cyrvignfoysmizp1vezfuf77&st=y9uuq8ia&dl=1"
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          import os
-          from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
-          raw = os.environ["DROPBOX_URL"].strip()
-          p = urlsplit(raw)
-          if p.scheme != "https" or p.hostname not in {"www.dropbox.com", "dropbox.com"}:
-              raise SystemExit("Please provide a public https://www.dropbox.com link.")
-          q = dict(parse_qsl(p.query, keep_blank_values=True))
-          q["dl"] = "1"
-          download_url = urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), p.fragment))
-          with open("/tmp/dropbox_url", "w") as f:
-              f.write(download_url)
-          PY
-          curl --fail --location --silent --show-error "$(cat /tmp/dropbox_url)" --output /tmp/dushanbe.glb
+          curl --fail --location --silent --show-error "$DROPBOX_URL" --output /tmp/dushanbe.glb
           python3 - <<'PY'
           from pathlib import Path
           p = Path("/tmp/dushanbe.glb")
