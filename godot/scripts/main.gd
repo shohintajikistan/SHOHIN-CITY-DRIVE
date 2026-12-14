@@ -191,8 +191,8 @@ func _build_track_mesh(material: Material) -> void:
 		var b := p - side * TRACK_WIDTH * 0.5 + Vector3(0, 0.18, 0)
 		var c := n - side * TRACK_WIDTH * 0.5 + Vector3(0, 0.18, 0)
 		var d := n + side * TRACK_WIDTH * 0.5 + Vector3(0, 0.18, 0)
-		vertices.append_array([a, b, c, a, c, d])
-		faces.append_array([a, b, c, a, c, d])
+		vertices.append_array([a, c, b, a, d, c])
+		faces.append_array([a, c, b, a, d, c])
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
@@ -233,7 +233,7 @@ func _build_car() -> void:
 	car.angular_damp = 1.4
 	car.continuous_cd = true
 	car.position = Vector3(-47, 1.15, -80)
-	car.rotation.y = PI * 0.5
+	car.rotation.y = -PI * 0.5
 	add_child(car)
 
 	var chassis := CollisionShape3D.new()
@@ -408,7 +408,7 @@ func _add_touch_button(root: Control, caption: String, offset: Vector2, action: 
 func _read_controls() -> void:
 	var left := Input.get_action_strength("steer_left") > 0.0 or touch["left"]
 	var right := Input.get_action_strength("steer_right") > 0.0 or touch["right"]
-	steering_input = float(right) - float(left)
+	steering_input = (1.0 if right else 0.0) - (1.0 if left else 0.0)
 	var gas := Input.get_action_strength("accelerate") > 0.0 or touch["gas"]
 	var brake := Input.get_action_strength("brake") > 0.0 or touch["brake"]
 	throttle_input = 1.0 if gas else 0.0
