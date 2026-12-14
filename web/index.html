@@ -5,16 +5,23 @@
 <meta name="theme-color" content="#07111d"><title>NEW YORK CITY — SHOHIN CITY DRIVE</title>
 <style>
 :root{color-scheme:dark;font-family:Inter,system-ui,Arial,sans-serif}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111d}canvas{display:block;width:100%;height:100%;touch-action:none}#hud{position:fixed;inset:0;pointer-events:none;color:#eef5ff}.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.brand{background:#07111ddd;border:1px solid #ffffff24;border-radius:13px;padding:10px 13px;backdrop-filter:blur(10px)}.brand b{display:block;font-size:12px;letter-spacing:2px}.brand small{font-size:9px;color:#8da6bd;letter-spacing:1.5px}.chip{background:#07111ddd;border:1px solid #ffffff24;border-radius:12px;padding:9px 12px;text-align:right;font-size:10px;color:#a8bfd3}.chip strong{display:block;color:#fff;font-size:15px}.bottom{position:absolute;bottom:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:end}.speed{background:#07111ddd;border:1px solid #ffffff24;border-radius:14px;padding:10px 14px;min-width:105px}.speed strong{font-size:27px;line-height:1}.speed small{font-size:9px;color:#91a9bf;letter-spacing:1.4px}.controls{display:flex;gap:8px;align-items:end;pointer-events:auto}.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:48px 48px;gap:5px}.ctl{border:1px solid #ffffff40;background:#0a1a2bdc;color:#fff;border-radius:13px;font-size:19px;font-weight:700;touch-action:none;user-select:none}.ctl:active,.ctl.active{background:#e5a93d;color:#111}.pedals{display:flex;gap:6px}.pedals .ctl{width:53px;height:65px;font-size:11px}.hint{position:absolute;top:78px;left:14px;color:#d4e2eeaa;font-size:10px;background:#07111d99;padding:7px 10px;border-radius:9px}.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#07111ddd;padding:12px 16px;border-radius:12px;border:1px solid #ffffff30;font-size:12px;opacity:0;transition:opacity .3s}.toast.show{opacity:1}@media(min-width:800px){.pad{grid-template-columns:repeat(3,58px);grid-template-rows:58px 58px}.pedals .ctl{width:66px;height:74px}.hint{font-size:12px}}
+
+#garageBtn{pointer-events:auto;border:1px solid #ffffff38;background:linear-gradient(135deg,#17354cdd,#091521ee);color:#fff;border-radius:12px;padding:10px 13px;font-weight:800;font-size:11px;letter-spacing:1px;box-shadow:0 8px 25px #0006}
+#garage{display:none;pointer-events:auto;position:absolute;right:14px;top:70px;width:min(290px,calc(100vw - 28px));padding:15px;border:1px solid #ffffff35;border-radius:18px;background:linear-gradient(150deg,#12283aee,#07111df2);backdrop-filter:blur(16px);box-shadow:0 18px 50px #0009}
+#garage.open{display:block}.garageHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.garageHead b{font-size:13px;letter-spacing:1.5px}.garageHead button{background:none;color:#fff;border:0;font-size:22px}
+.upgrade{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #ffffff18}.upgrade span{font-size:11px;color:#c4d6e5}.upgrade small{display:block;color:#7f9ab0;font-size:9px;margin-top:3px}.upgrade button{border:1px solid #e6b34d88;background:linear-gradient(135deg,#f4c45d,#d98a25);color:#15100a;border-radius:10px;padding:9px 11px;font-weight:900;font-size:10px;white-space:nowrap}
+#garageNote{font-size:10px;color:#9bb4c8;margin-top:9px;line-height:1.4}.pedals .nitro{background:linear-gradient(135deg,#2d83ce,#174b89);border-color:#7cc5ff88}
+@media(max-width:480px){#garage{top:65px}.brand{padding:8px 10px}.chip{padding:8px 9px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 </head>
 <body>
 <div id="hud">
  <div class="top"><div class="brand"><b>SHOHIN CITY DRIVE</b><small>NEW YORK • MANHATTAN</small></div><div class="chip"><strong id="district">MIDTOWN</strong>LIVING STREETS • NYC</div></div>
- <div class="hint">WASD / arrows to drive • drag to look • explore Manhattan</div>
+ <div class="hint">WASD / arrows • drag to look • explore Manhattan</div><button id="garageBtn" style="position:absolute;top:70px;right:14px">🏎 GARAGE</button><section id="garage"><div class="garageHead"><b>GARAGE / UPGRADES</b><button id="garageClose">×</button></div><div class="upgrade"><span>ENGINE<small>Maximum speed + 12 km/h</small></span><button id="engineUp">UPGRADE</button></div><div class="upgrade"><span>TURBO<small>Acceleration + 20%</small></span><button id="turboUp">UPGRADE</button></div><div class="upgrade"><span>HANDLING<small>Sharper steering</small></span><button id="handlingUp">UPGRADE</button></div><div class="upgrade"><span>PAINT<small>Change body color</small></span><button id="paintUp">CHANGE</button></div><div id="garageNote">Upgrades are active in this browser session.</div></section>
  <div class="bottom"><div class="speed"><strong id="speed">000</strong><small>KM/H</small></div><div class="controls">
   <div class="pad"><div></div><button class="ctl" data-key="ArrowUp">▲</button><div></div><button class="ctl" data-key="ArrowLeft">◀</button><button class="ctl" data-key="ArrowDown">▼</button><button class="ctl" data-key="ArrowRight">▶</button></div>
-  <div class="pedals"><button class="ctl" data-key="Space">BRAKE</button><button class="ctl" data-key="KeyW">GAS</button></div>
+  <div class="pedals"><button class="ctl" data-key="Space">BRAKE</button><button class="ctl" data-key="KeyW">GAS</button><button class="ctl nitro" data-key="ShiftLeft">N₂O</button></div>
  </div></div><div id="toast" class="toast">Welcome to Manhattan</div>
 </div>
 <script type="module">
@@ -129,7 +136,19 @@ const cabin=box(1.75,.75,2.15,glass,0,1.45,-.25);car.add(cabin);
 const hood=box(2.15,.18,1.25,mat(0xd64a3f),0,1.12,1.35);car.add(hood);
 const wheelMat=mat(0x111419,.9);for(const x of [-1.18,1.18])for(const z of [-1.35,1.35]){const wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,12),wheelMat);wheel.rotation.z=Math.PI/2;wheel.position.set(x,.48,z);car.add(wheel)}
 const headMat=mat(0xfff0bf,.2);for(const x of [-.78,.78]){const l=box(.42,.18,.08,headMat,x,.88,2.28);car.add(l)}
+// Sport spoiler, rear diffuser and side skirts
+const spoiler=box(2.05,.12,.35,mat(0x151b22,.4,.35),0,1.45,-2.05);car.add(spoiler);
+for(const x of [-.82,.82]){const leg=box(.1,.42,.12,mat(0x252b31),x,1.23,-2.02);car.add(leg);const skirt=box(.12,.2,2.5,mat(0x202832),x,.48,0);car.add(skirt)}
 car.position.set(0,0,280);scene.add(car);
+let maxSpeed=62,acceleration=24,handling=1,paintIndex=0;
+const paintColors=[0xc8322d,0x1769aa,0xe0b52d,0xeeeeee,0x742f9a,0x101820];
+const garage=document.getElementById('garage');
+document.getElementById('garageBtn').addEventListener('click',()=>garage.classList.toggle('open'));
+document.getElementById('garageClose').addEventListener('click',()=>garage.classList.remove('open'));
+document.getElementById('engineUp').addEventListener('click',()=>{maxSpeed+=12;document.getElementById('garageNote').textContent='Engine upgraded! Max speed: '+Math.round(maxSpeed*3.6)+' km/h';});
+document.getElementById('turboUp').addEventListener('click',()=>{acceleration*=1.2;document.getElementById('garageNote').textContent='Turbo upgraded! Acceleration improved.';});
+document.getElementById('handlingUp').addEventListener('click',()=>{handling+=.18;document.getElementById('garageNote').textContent='Handling upgraded! Steering response improved.';});
+document.getElementById('paintUp').addEventListener('click',()=>{paintIndex=(paintIndex+1)%paintColors.length;body.material.color.setHex(paintColors[paintIndex]);document.getElementById('garageNote').textContent='New paint selected.';});
 const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code))e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=false);
 document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true;b.classList.add('active');b.setPointerCapture(e.pointerId)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,()=>{keys[k]=false;b.classList.remove('active')}))});
 let velocity=0,steer=0,heading=0,camYaw=0,camPitch=.16,drag=false,lastX=0,lastY=0;
@@ -137,8 +156,8 @@ renderer.domElement.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX
 const clock=new THREE.Clock();let elapsed=0;
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);elapsed+=dt;
 const gas=keys.KeyW||keys.ArrowUp,rev=keys.KeyS||keys.ArrowDown,brake=keys.Space,left=keys.KeyA||keys.ArrowLeft,right=keys.KeyD||keys.ArrowRight;
-if(gas)velocity=Math.min(62,velocity+24*dt);else if(rev)velocity=Math.max(-14,velocity-19*dt);else velocity*=Math.pow(.982,dt*60);if(brake)velocity*=Math.pow(.88,dt*60);
-const turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*6);heading+=steer*velocity*.0021;car.rotation.y=heading;car.position.x+=Math.sin(heading)*velocity*dt;car.position.z+=Math.cos(heading)*velocity*dt;
+if(gas)velocity=Math.min(maxSpeed+(keys.ShiftLeft?22:0),velocity+acceleration*(keys.ShiftLeft?1.75:1)*dt);else if(rev)velocity=Math.max(-14,velocity-19*dt);else velocity*=Math.pow(.982,dt*60);if(brake)velocity*=Math.pow(.88,dt*60);
+const turn=(right?1:0)-(left?1:0);steer+=(turn-steer)*Math.min(1,dt*(6+handling*2));heading+=steer*velocity*(.0021+handling*.00022);car.rotation.y=heading;car.position.x+=Math.sin(heading)*velocity*dt;car.position.z+=Math.cos(heading)*velocity*dt;
 // keep car within Manhattan island and on the drivable area
 car.position.x=THREE.MathUtils.clamp(car.position.x,-208,208);car.position.z=THREE.MathUtils.clamp(car.position.z,-510,510);car.position.y=0;
 const back=new THREE.Vector3(Math.sin(heading+camYaw)*-13,5+camPitch*8,Math.cos(heading+camYaw)*-13);const target=car.position.clone().add(new THREE.Vector3(0,1,0));camera.position.lerp(target.clone().add(back),1-Math.pow(.001,dt));camera.lookAt(target.clone().add(new THREE.Vector3(0,1.2,0)));
