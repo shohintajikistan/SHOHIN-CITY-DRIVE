@@ -1,0 +1,64 @@
+name: Import Dushanbe GLB
+
+on:
+  workflow_dispatch:
+    inputs:
+      dropbox_url:
+        description: "Public Dropbox link to SHOHIN_Dushanbe_OSM.glb"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  import-city-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Download and validate Dushanbe model
+        env:
+          DROPBOX_URL: ${{ inputs.dropbox_url }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
+          raw = os.environ["DROPBOX_URL"].strip()
+          p = urlsplit(raw)
+          if p.scheme != "https" or p.hostname not in {"www.dropbox.com", "dropbox.com"}:
+              raise SystemExit("Please provide a public https://www.dropbox.com link.")
+          q = dict(parse_qsl(p.query, keep_blank_values=True))
+          q["dl"] = "1"
+          download_url = urlunsplit((p.scheme, p.netloc, p.path, urlencode(q), p.fragment))
+          with open("/tmp/dropbox_url", "w") as f:
+              f.write(download_url)
+          PY
+          curl --fail --location --silent --show-error "$(cat /tmp/dropbox_url)" --output /tmp/dushanbe.glb
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/tmp/dushanbe.glb")
+          data = p.read_bytes()
+          if len(data) < 1024 or data[:4] != b"glTF":
+              raise SystemExit("Downloaded file is not a valid binary GLB.")
+          print(f"Validated GLB: {len(data):,} bytes")
+          PY
+          mkdir -p godot/assets
+          cp /tmp/dushanbe.glb godot/assets/dushanbe.glb
+
+      - name: Commit city model
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add godot/assets/dushanbe.glb
+          if git diff --cached --quiet; then
+            echo "The city model is already up to date."
+            exit 0
+          fi
+          git commit -m "Add Dushanbe 3D city model"
+          git push
