@@ -232,7 +232,7 @@ func _build_car() -> void:
 	car.linear_damp = 0.08
 	car.angular_damp = 1.4
 	car.continuous_cd = true
-	car.position = Vector3(-47, 1.15, -80)
+	car.position = Vector3(-47, 0.72, -80)
 	car.rotation.y = -PI * 0.5
 	add_child(car)
 
@@ -243,10 +243,19 @@ func _build_car() -> void:
 	chassis.position.y = 0.25
 	car.add_child(chassis)
 
-	_add_car_mesh(Vector3(2.0, 0.48, 4.4), Vector3(0, 0.35, 0), Color(0.78, 0.035, 0.025))
-	_add_car_mesh(Vector3(1.58, 0.64, 1.95), Vector3(0, 0.86, -0.25), Color(0.055, 0.13, 0.19))
-	_add_car_mesh(Vector3(1.92, 0.12, 1.05), Vector3(0, 0.57, -1.55), Color(0.88, 0.10, 0.035))
-	_add_car_mesh(Vector3(2.05, 0.12, 0.34), Vector3(0, 1.0, 2.0), Color(0.08, 0.09, 0.11))
+	# Load the supplied Porsche model when it is present in res://assets.
+	var porsche_resource := load("res://assets/porsche_911_gt3-1.glb")
+	if porsche_resource is PackedScene:
+		var porsche := (porsche_resource as PackedScene).instantiate()
+		porsche.name = "Porsche911GT3"
+		porsche.position = Vector3(0, 0, 0)
+		porsche.rotation.y = PI
+		car.add_child(porsche)
+	else:
+		_add_car_mesh(Vector3(2.0, 0.48, 4.4), Vector3(0, 0.35, 0), Color(0.78, 0.035, 0.025))
+		_add_car_mesh(Vector3(1.58, 0.64, 1.95), Vector3(0, 0.86, -0.25), Color(0.055, 0.13, 0.19))
+		_add_car_mesh(Vector3(1.92, 0.12, 1.05), Vector3(0, 0.57, -1.55), Color(0.88, 0.10, 0.035))
+		_add_car_mesh(Vector3(2.05, 0.12, 0.34), Vector3(0, 1.0, 2.0), Color(0.08, 0.09, 0.11))
 
 	var offsets := [
 		Vector3(-0.92, -0.12, -1.38), Vector3(0.92, -0.12, -1.38),
@@ -268,6 +277,7 @@ func _build_car() -> void:
 		cylinder.height = 0.28
 		cylinder.radial_segments = 16
 		wheel.mesh = cylinder
+		wheel.visible = not (load("res://assets/porsche_911_gt3-1.glb") is PackedScene)
 		wheel.rotation.z = PI * 0.5
 		wheel.material_override = _mat(Color(0.025, 0.03, 0.035))
 		car.add_child(wheel)
