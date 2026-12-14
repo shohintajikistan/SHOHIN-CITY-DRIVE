@@ -26,7 +26,8 @@ a{color:#8dccff}
 </section>
 <div id="help">Повернуть: один палец · Масштаб: два пальца · Данные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></div>
 <script type="module">
-import * as THREE from 'three';\nimport { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 const root=document.querySelector('#view'),status=document.querySelector('#status'),btn=document.querySelector('#scan');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bb8cf);scene.fog=new THREE.Fog(0x9bb8cf,450,1500);
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,4000);camera.position.set(260,260,300);
@@ -35,7 +36,8 @@ scene.add(new THREE.HemisphereLight(0xdceeff,0x53606b,2));
 const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-180,320,140);scene.add(sun);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshStandardMaterial({color:0x536a62,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-1;scene.add(ground);
 // No debug grid: the map should read as a real city, not a technical wireframe.
-let city=new THREE.Group();city.name='Dushanbe_OSM_City';scene.add(city);\nconst exportBtn=document.querySelector('#export');let mapLoaded=false;
+let city=new THREE.Group();city.name='Dushanbe_OSM_City';scene.add(city);
+const exportBtn=document.querySelector('#export');let mapLoaded=false;
 let dragging=false,lastX=0,lastY=0,rotX=-.55,rotY=.45,dist=420;
 function cameraUpdate(){camera.position.set(Math.sin(rotY)*dist,Math.max(80,Math.cos(rotX)*dist),Math.cos(rotY)*dist);camera.lookAt(0,15,0)}
 cameraUpdate();
@@ -81,7 +83,8 @@ const response=await fetch('./data/dushanbe.json',{cache:'no-store'});
 if(!response.ok)throw new Error('Локальные данные карты пока не опубликованы (HTTP '+response.status+')');
 const data=await response.json();
 if(!Array.isArray(data.elements))throw new Error('Файл карты повреждён или имеет неверный формат');
-const terrain=new THREE.Mesh(new THREE.PlaneGeometry(2000,1400),new THREE.MeshStandardMaterial({color:0x718477,roughness:1}));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.2;city.add(terrain);\nlet b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
+const terrain=new THREE.Mesh(new THREE.PlaneGeometry(2000,1400),new THREE.MeshStandardMaterial({color:0x718477,roughness:1}));terrain.rotation.x=-Math.PI/2;terrain.position.y=-.2;city.add(terrain);
+let b=0,r=0;for(const el of data.elements){if(el.type!=='way'||!el.geometry)continue;if(el.tags?.building){addBuilding(el);b++}else if(el.tags?.highway){const kind=el.tags.highway;const width=Number(el.tags.width)||(['motorway','trunk','primary'].includes(kind)?13:['secondary','tertiary'].includes(kind)?9:6);addRoad(el.geometry,width);r++}}
 if(!b&&!r)throw new Error('В подготовленном участке не найдено зданий и дорог');
 document.querySelector('#buildings').textContent='Зданий: '+b;document.querySelector('#roads').textContent='Дорог: '+r;status.textContent='Готово! Реальные контуры загружены. Можно скачать модель GLB. Источник: © OpenStreetMap contributors.';mapLoaded=true;exportBtn.disabled=false;dist=360;cameraUpdate();
 }catch(e){status.textContent='Не удалось открыть локальную карту: '+e.message+'. Проверь, завершилась ли сборка GitHub Actions.'}finally{btn.disabled=false}}
