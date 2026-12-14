@@ -1,9 +1,8 @@
 name: Import Dushanbe GLB
 
 on:
-  push:
-    paths:
-      - ".github/workflows/import-dushanbe-model.yml"
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
